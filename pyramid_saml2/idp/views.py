@@ -1,7 +1,7 @@
 import logging
+import zlib
 
-from pyramid.response import Response
-from pyramid.httpexceptions import HTTPMethodNotAllowed, HTTPFound
+from pyramid.httpexceptions import HTTPBadRequest, HTTPFound
 from pyramid.view import view_config, view_defaults
 
 from pyramid_saml2.exceptions import CannotHandleAssertion
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 def login_begin(request):
     saml_request = request.params.get('SAMLRequest')
     if not saml_request:
-        return "SAMLRequest is missing"
+        return HTTPBadRequest("SAMLRequest is missing")
     request.session['SAMLRequest'] = saml_request
     request.session['RelayState'] = request.params.get('RelayState', '')
     return HTTPFound(request.route_url('pyramid_saml2_idp_login_process'))
@@ -29,9 +29,9 @@ def login_process(request):
     idp.login_required()
 
     if 'SAMLRequest' not in request.session:
-        return "SAMLRequest is missing"
+        return HTTPBadRequest("SAMLRequest is missing")
     if 'RelayState' not in request.session:
-        return "RelayState is missing"
+        return HTTPBadRequest("RelayState is missing")
 
     saml_request = request.session['SAMLRequest']
     relay_state = request.session['RelayState']
@@ -41,7 +41,7 @@ def login_process(request):
             request = handler.parse_authn_request(saml_request)
             response = handler.make_response(request)
             context = handler.get_response_context(request, response, relay_state)
-        except (CannotHandleAssertion, ValueError):
+        except (CannotHandleAssertion, ValueError, zlib.error):
             logger.exception("%s could not handle login request", handler)
             pass
         else:

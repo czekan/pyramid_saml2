@@ -45,17 +45,17 @@ class XmlParser:
                 raise ValueError("Received a signed SAML request but no certificate is configured to verify it")
             self.xml_tree = self.parse_signed(self.xml_tree, self.certificate)
 
-    def parse_request(self, xml_string) -> None:
+    def parse_request(self, xml_string) -> XmlNode:
         """
         Parse the SAML request.
         :raises: ValueError
         """
         try:
             return lxml.etree.fromstring(xml_string)
-        except lxml.etree.Error:
+        except lxml.etree.Error as exc:
             message = "Could not parse request XML"
             self._logger.exception(message)
-            raise ValueError(message)
+            raise ValueError(message) from exc
 
     def is_signed(self):
         """Is this request signed? Looks for a ``<ds:Signature>`` element.

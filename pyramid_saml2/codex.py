@@ -13,7 +13,7 @@ def decode_base64_and_inflate(b64string: Union[str, bytes]) -> bytes:
     back in to the original bytes.
     The opposite of :func:`deflate_and_base64_encode`.
     """
-    if type(b64string) is bytes:
+    if isinstance(b64string, bytes):
         b64string = b64string.decode('utf-8')
     decoded_data = base64.b64decode(b64string)
     return zlib.decompress(decoded_data, -15)
@@ -23,7 +23,7 @@ def deflate_and_base64_encode(string_val: Union[str, bytes]) -> bytes:
     """zlib-compress and base64-encode some data.
     The opposite of :func:`decode_base64_and_inflate`.
     """
-    if type(string_val) is str:
+    if isinstance(string_val, str):
         string_val = string_val.encode('utf-8')
     zlibbed_str = zlib.compress(string_val)
     compressed_string = zlibbed_str[2:-4]

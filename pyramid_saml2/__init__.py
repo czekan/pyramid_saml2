@@ -20,16 +20,16 @@ def configure_saml2_idp(config, idp_cls: 'idp.IdentityProvider'):
     config.registry['saml2_idp_cls'] = idp_cls
 
     config.add_route('pyramid_saml2_idp_login_begin', pattern='/saml/login/')
-    config.add_view(login_begin, 'pyramid_saml2_idp_login_begin')
-    
+    config.add_view(login_begin, route_name='pyramid_saml2_idp_login_begin')
+
     config.add_route('pyramid_saml2_idp_login_process', pattern='/saml/login/process/')
-    config.add_view(login_process, 'pyramid_saml2_idp_login_process')
+    config.add_view(login_process, route_name='pyramid_saml2_idp_login_process')
 
     config.add_route('pyramid_saml2_idp_logout', pattern='/saml/logout/')
-    config.add_view(logout, 'pyramid_saml2_idp_logout')
+    config.add_view(logout, route_name='pyramid_saml2_idp_logout')
 
     config.add_route('pyramid_saml2_idp_metadata', pattern='/saml/metadata.xml')
-    config.add_view(metadata, 'pyramid_saml2_idp_metadata')
+    config.add_view(metadata, route_name='pyramid_saml2_idp_metadata')
 
     config.scan("pyramid_saml2.idp.views")
 

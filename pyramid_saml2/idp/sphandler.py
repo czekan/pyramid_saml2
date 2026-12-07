@@ -217,7 +217,7 @@ class SPHandler(object):
         """
         Validate an ``<AuthnRequest>`` Destination attribute, if it is set.
         """
-        if request.destination is not None:
+        if request.destination:
             if self.idp.get_sso_url() != request.destination:
                 raise CannotHandleAssertion(
                     f'Destination mismatch {self.idp.get_sso_url()} != {request.destination}')

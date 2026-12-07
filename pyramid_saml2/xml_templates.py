@@ -21,11 +21,11 @@ class XmlTemplate:
     #: XML namespace for this node or document
     namespace = None
 
-    def __init__(self, params: dict = {}):
+    def __init__(self, params: Optional[dict] = None):
         """Initialize this template using the supplied parameters dict.
         The parameters will be used in :meth:`generate_xml`.
         """
-        self.params = params.copy()
+        self.params = (params or {}).copy()
 
     @cached_property
     def xml(self) -> XmlNode:

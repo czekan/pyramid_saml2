@@ -7,6 +7,9 @@ import logging
 from typing import ClassVar, Sequence, Tuple, Union
 from urllib.parse import urlencode
 
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding
+
 from pyramid_saml2.types import X509, PKey, XmlNode
 
 from .utils import certificate_to_string
@@ -95,9 +98,7 @@ class RsaSha1Signer(Signer):
     def __init__(self, key: Union[X509, PKey]):
         self.key = key
 
-    def __call__(self, data: bytes):
-        from cryptography.hazmat.primitives import hashes
-        from cryptography.hazmat.primitives.asymmetric import padding
+    def __call__(self, data: bytes) -> str:
         crypto_key = self.key.to_cryptography_key()
         signature = crypto_key.sign(data, padding.PKCS1v15(), hashes.SHA1())
         return base64.b64encode(signature).decode('ascii')
@@ -109,9 +110,7 @@ class RsaSha256Signer(Signer):
     def __init__(self, key: Union[X509, PKey]):
         self.key = key
 
-    def __call__(self, data: bytes):
-        from cryptography.hazmat.primitives import hashes
-        from cryptography.hazmat.primitives.asymmetric import padding
+    def __call__(self, data: bytes) -> str:
         crypto_key = self.key.to_cryptography_key()
         signature = crypto_key.sign(data, padding.PKCS1v15(), hashes.SHA256())
         return base64.b64encode(signature).decode('ascii')
